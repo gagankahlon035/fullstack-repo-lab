@@ -14,11 +14,11 @@ export const employeeService = {
         }
     },
 
-    async createEmployee(employee: Employee) {
+    async createEmployee(employee: Employee, token: string) {
         return await employeeRepo.createEmployee({
             ...employee,
             firstName: employee.firstName.trim(),
             lastName: employee.lastName.trim()
-        })
+        }, token)
     }
 }

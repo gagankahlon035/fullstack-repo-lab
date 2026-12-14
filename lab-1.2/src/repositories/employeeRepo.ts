@@ -25,14 +25,19 @@ export const employeeRepo = {
         return data.departments
     },
 
-    async createEmployee(employee: Employee) {
+    async createEmployee(employee: Employee, token: string) {
         const response = await fetch(API_URL, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
             },
             body: JSON.stringify(employee)
         })
+
+        if (!response.ok) {
+            throw new Error('Failed to create employee.')
+        }
 
         return response.json()
     }

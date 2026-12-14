@@ -2,6 +2,7 @@ import type { SubmitEvent } from 'react'
 import type { Employee } from '../types/Employee'
 import { useFormInput } from '../hooks/useFormInput'
 import { employeeService } from '../services/employeeService'
+import { useAuth } from '@clerk/react'
 
 interface EmployeeFormProps {
     departments: string[]
