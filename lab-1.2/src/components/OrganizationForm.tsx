@@ -1,4 +1,5 @@
 import type { SubmitEvent } from 'react'
+import { useAuth } from '@clerk/react'
 import type { Role } from '../types/Role'
 import { useFormInput } from '../hooks/useFormInput'
 import { organizationService } from '../services/organizationService'
@@ -8,6 +9,8 @@ interface OrganizationFormProps {
 }
 
 export function OrganizationForm({ onAddRole }: OrganizationFormProps) {
+    const { getToken } = useAuth()
+
     const firstName = useFormInput('')
     const lastName = useFormInput('')
     const role = useFormInput('')
@@ -22,6 +25,12 @@ export function OrganizationForm({ onAddRole }: OrganizationFormProps) {
         }
 
         try {
+            const token = await getToken()
+
+            if (!token) {
+                throw new Error('Please sign in first.')
+            }
+
             const result = await organizationService.createRole(person)
 
             firstName.validate(() => result.errors.firstName)

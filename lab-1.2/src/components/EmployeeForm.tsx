@@ -1,8 +1,8 @@
 import type { SubmitEvent } from 'react'
-import type { Employee } from '../types/Employee'
-import { useFormInput } from '../hooks/useFormInput'
-import { employeeService } from '../services/employeeService'
 import { useAuth } from '@clerk/react'
+import { useFormInput } from '../hooks/useFormInput'
+import type { Employee } from '../types/Employee'
+import { employeeService } from '../services/employeeService'
 
 interface EmployeeFormProps {
     departments: string[]
@@ -10,6 +10,8 @@ interface EmployeeFormProps {
 }
 
 export function EmployeeForm({ departments, onAddEmployee }: EmployeeFormProps) {
+    const { getToken } = useAuth()
+
     const firstName = useFormInput('')
     const lastName = useFormInput('')
     const department = useFormInput(departments[0] ?? '')
@@ -24,7 +26,13 @@ export function EmployeeForm({ departments, onAddEmployee }: EmployeeFormProps) 
         }
 
         try {
-            const result = await employeeService.createEmployee(employee)
+            const token = await getToken()
+
+            if (!token) {
+                throw new Error('Please sign in first.')
+            }
+
+            const result = await employeeService.createEmployee(employee, token)
 
             firstName.validate(() => result.errors.firstName)
             department.validate(() => result.errors.department)
