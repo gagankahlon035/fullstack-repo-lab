@@ -1,5 +1,6 @@
 export interface Employee {
-    department: string
+    id?: number
     firstName: string
     lastName: string
+    department: string
 }

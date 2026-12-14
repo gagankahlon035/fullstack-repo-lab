@@ -16,5 +16,25 @@ export const employeeController = {
         }
 
         res.status(201).json(result)
+    },
+
+    deleteEmployee(req: Request, res: Response) {
+        const index = Number(req.params.id)
+
+        if (!Number.isInteger(index) || index < 0) {
+            res.status(400).json({
+                message: 'Invalid employee identifier.'
+            })
+            return
+        }
+
+        const result = employeeService.deleteEmployee(index)
+
+        if (!result.success) {
+            res.status(404).json(result)
+            return
+        }
+
+        res.status(200).json(result)
     }
 }

@@ -40,5 +40,20 @@ export const employeeRepo = {
         }
 
         return response.json()
+    },
+
+    async deleteEmployee(id: number, token: string) {
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        })
+
+        if (!response.ok) {
+            throw new Error('Failed to delete employee.')
+        }
+
+        return response.json()
     }
 }

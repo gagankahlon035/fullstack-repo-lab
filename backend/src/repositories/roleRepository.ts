@@ -1,43 +1,31 @@
 import type { Role } from '../types/Role'
 import rolesData from '../data/roles.json'
 
-let roles: Role[] = [...rolesData]
+let roles: Role[] = rolesData.map((person, index) => ({
+    ...person,
+    id: index + 1
+}))
+
+let nextId = roles.length + 1
 
 export const roleRepository = {
     getRoles(): Role[] {
         return [...roles]
     },
 
-    getRole(roleName: string): Role | undefined {
-        return roles.find(
-            person =>
-                person.role.toLowerCase() === roleName.toLowerCase()
-        )
-    },
-
     createRole(person: Role): Role {
-        roles.push(person)
-        return person
-    },
-
-    updateRole(oldRoleName: string, updatedPerson: Role): boolean {
-        const index = roles.findIndex(
-            person =>
-                person.role.toLowerCase() === oldRoleName.toLowerCase()
-        )
-
-        if (index === -1) {
-            return false
+        const newRole = {
+            ...person,
+            id: nextId++
         }
 
-        roles[index] = updatedPerson
-        return true
+        roles.push(newRole)
+        return newRole
     },
 
-    deleteRole(roleName: string): boolean {
+    deleteRole(id: number): boolean {
         const index = roles.findIndex(
-            person =>
-                person.role.toLowerCase() === roleName.toLowerCase()
+            person => person.id === id
         )
 
         if (index === -1) {

@@ -51,5 +51,16 @@ export const employeeService = {
             employee: newEmployee,
             errors
         }
+    },
+
+    deleteEmployee(index: number) {
+        const deleted = employeeRepository.deleteEmployee(index)
+
+        return {
+            success: deleted,
+            message: deleted
+                ? 'Employee deleted successfully.'
+                : 'Employee not found.'
+        }
     }
 }

@@ -2,7 +2,7 @@ import type { Role } from '../types/Role'
 import { roleRepository } from '../repositories/roleRepository'
 
 export const roleService = {
-    getRoles(): Role[] {
+    getRoles() {
         return roleRepository.getRoles()
     },
 
@@ -19,18 +19,12 @@ export const roleService = {
             )
         }
 
-        if (person.role.trim().length === 0) {
-            errors.role.push('Role is required.')
-        } else {
-            const existingRole = roleRepository.getRole(
-                person.role.trim()
-            )
+        if (!person.lastName.trim()) {
+            errors.lastName.push('Last name is required.')
+        }
 
-            if (existingRole) {
-                errors.role.push(
-                    'This role is already occupied.'
-                )
-            }
+        if (!person.role.trim()) {
+            errors.role.push('Role is required.')
         }
 
         if (
@@ -45,7 +39,8 @@ export const roleService = {
             }
         }
 
-        const newPerson = roleRepository.createRole({
+        const newRole = roleRepository.createRole({
+            ...person,
             firstName: person.firstName.trim(),
             lastName: person.lastName.trim(),
             role: person.role.trim()
@@ -53,8 +48,19 @@ export const roleService = {
 
         return {
             success: true,
-            person: newPerson,
+            person: newRole,
             errors
+        }
+    },
+
+    deleteRole(id: number) {
+        const deleted = roleRepository.deleteRole(id)
+
+        return {
+            success: deleted,
+            message: deleted
+                ? 'Role deleted successfully.'
+                : 'Role not found.'
         }
     }
 }

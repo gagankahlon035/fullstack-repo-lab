@@ -23,8 +23,23 @@ export const organizationRepo = {
             body: JSON.stringify(person)
         })
 
-        if (!response.ok) {
+        if (!response.ok && response.status !== 400) {
             throw new Error('Failed to create organization role.')
+        }
+
+        return response.json()
+    },
+
+    async deleteRole(id: number, token: string) {
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        })
+
+        if (!response.ok) {
+            throw new Error('Failed to delete organization role.')
         }
 
         return response.json()

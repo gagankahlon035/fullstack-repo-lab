@@ -31,7 +31,7 @@ export function OrganizationForm({ onAddRole }: OrganizationFormProps) {
                 throw new Error('Please sign in first.')
             }
 
-            const result = await organizationService.createRole(person)
+            const result = await organizationService.createRole(person, token)
 
             firstName.validate(() => result.errors.firstName)
             lastName.validate(() => result.errors.lastName)

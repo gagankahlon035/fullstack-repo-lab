@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react'
 import './App.css'
 
 import { Header } from './components/Header'
@@ -13,58 +14,100 @@ import type { Employee } from './types/Employee'
 import { employeeService } from './services/employeeService'
 
 function App() {
-  const [employees, setEmployees] = useState<Employee[]>([])
-  const [departments, setDepartments] = useState<string[]>([])
+    const [employees, setEmployees] = useState<Employee[]>([])
+    const [departments, setDepartments] = useState<string[]>([])
 
-  useEffect(() => {
-    async function loadEmployeeData() {
-      try {
-        const data = await employeeService.getEmployeeData()
-        setEmployees(data.employees)
-        setDepartments(data.departments)
-      } catch (error) {
-        console.error('Failed to load employee data:', error)
-      }
+    useEffect(() => {
+        async function loadEmployeeData() {
+            try {
+                const data = await employeeService.getEmployeeData()
+                setEmployees(data.employees)
+                setDepartments(data.departments)
+            } catch (error) {
+                console.error('Failed to load employee data:', error)
+            }
+        }
+
+        loadEmployeeData()
+    }, [])
+
+    function addEmployee(employee: Employee) {
+        setEmployees(currentEmployees => [
+            ...currentEmployees,
+            employee
+        ])
     }
 
-    loadEmployeeData()
-  }, [])
+    function deleteEmployee(id: number) {
+        setEmployees(currentEmployees =>
+            currentEmployees.filter(employee => employee.id !== id)
+        )
+    }
 
-  function addEmployee(employee: Employee) {
-    setEmployees(currentEmployees => [...currentEmployees, employee])
-  }
+    return (
+        <>
+            <Header />
+            <Navbar />
 
-  return (
-    <>
-      <Header />
-      <Navbar />
+            <div style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '12px',
+                padding: '15px'
+            }}>
+                <Show when="signed-out">
+                    <SignInButton mode="modal">
+                        <button>Sign In</button>
+                    </SignInButton>
 
-      <Routes>
-        <Route path="/" element={<Navigate to="/employees" replace />} />
+                    <SignUpButton mode="modal">
+                        <button>Register</button>
+                    </SignUpButton>
+                </Show>
 
-        <Route
-          path="/employees"
-          element={
-            <>
-              <EmployeeDirectory employees={employees} />
+                <Show when="signed-in">
+                    <UserButton />
+                </Show>
+            </div>
 
-              <EmployeeForm
-                departments={departments}
-                onAddEmployee={addEmployee}
-              />
-            </>
-          }
-        />
+            <Routes>
+                <Route
+                    path="/"
+                    element={<Navigate to="/employees" replace />}
+                />
 
-        <Route
-          path="/organization"
-          element={<Organization />}
-        />
-      </Routes>
+                <Route
+                    path="/employees"
+                    element={
+                        <>
+                            <EmployeeDirectory
+                                employees={employees}
+                                onDeleteEmployee={deleteEmployee}
+                            />
 
-      <Footer />
-    </>
-  )
+                            <Show when="signed-in">
+                                <EmployeeForm
+                                    departments={departments}
+                                    onAddEmployee={addEmployee}
+                                />
+                            </Show>
+
+                            <Show when="signed-out">
+                                <p>Please sign in to add an employee.</p>
+                            </Show>
+                        </>
+                    }
+                />
+
+                <Route
+                    path="/organization"
+                    element={<Organization />}
+                />
+            </Routes>
+
+            <Footer />
+        </>
+    )
 }
 
 export default App

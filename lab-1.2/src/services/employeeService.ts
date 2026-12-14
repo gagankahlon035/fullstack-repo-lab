@@ -20,5 +20,9 @@ export const employeeService = {
             firstName: employee.firstName.trim(),
             lastName: employee.lastName.trim()
         }, token)
+    },
+
+    async deleteEmployee(id: number, token: string) {
+        return await employeeRepo.deleteEmployee(id, token)
     }
 }
